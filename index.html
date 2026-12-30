@@ -3,662 +3,152 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Satranç Koçu Pro</title>
-<script src="https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/cjs/chess.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FotMob API Test</title>
+
 <style>
-:root{--bg:#10141c;--panel:#1b2330;--text:#f2f4f8;--muted:#9ba8ba;--accent:#e7a83e;--green:#27c58b;--red:#e35d6a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding:18px}
-.app{max-width:1050px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-h1{font-size:24px;margin:0}
-.status{font-size:13px;color:var(--muted);padding:9px 13px;background:var(--panel);border-radius:20px}
-.status.ready{color:var(--green)}
-.layout{display:grid;grid-template-columns:minmax(280px,600px) minmax(270px,1fr);gap:18px}
-.panel{background:var(--panel);padding:15px;border-radius:14px;margin-bottom:14px}
-.board-wrap{width:100%;max-width:600px;margin:auto}
-.board{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #293443;border-radius:5px;overflow:hidden}
-.square{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer;font-size:clamp(27px,6vw,58px);line-height:1}
-.light{background:#f0d9b5}.dark{background:#b58863}
-.square.selected{box-shadow:inset 0 0 0 5px #f5d142}
-.square.last{background:#cdd66a}
-.square .piece.white{color:#fffdf4;text-shadow:1px 2px 2px #222,-1px -1px 1px #222}
-.square .piece.black{color:#171717;text-shadow:0 1px 1px #fff}
-.square .coord{position:absolute;font-size:10px;left:4px;top:3px;color:#333;font-weight:bold}
-.square .dot{position:absolute;width:22%;height:22%;border-radius:50%;background:#246b45;opacity:.65}
-.square .capture{position:absolute;inset:4px;border:4px solid #246b45;border-radius:50%;opacity:.65}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button,select,input{font:inherit}
-button,.control,select,input{border:1px solid #39485a;border-radius:8px;padding:10px;background:#263345;color:white}
-button{cursor:pointer}
-button:hover{filter:brightness(1.15)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.primary{background:var(--accent);color:#171717;border:0;font-weight:bold}
-.play{background:var(--green);color:#071c14;border:0;font-weight:bold;width:100%;font-size:17px;padding:14px}
-h2{font-size:16px;margin:0 0 12px}
-.label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
-select,input{width:100%;min-width:0}
-.field{flex:1;min-width:110px}
-.best{font-size:27px;font-weight:bold;color:var(--accent);margin:6px 0}
-.explain{color:#d5dfeb;line-height:1.5;font-size:14px}
-.eval{font-size:22px;font-weight:bold}
-.lines{display:flex;flex-direction:column;gap:8px}
-.line{padding:10px;background:#111a26;border-radius:8px;font-size:13px;line-height:1.5}
-.line strong{color:var(--accent)}
-.line small{color:var(--muted)}
-.moves{font-size:13px;line-height:1.8;color:#d5dfeb;max-height:130px;overflow:auto}
-.muted{color:var(--muted);font-size:12px}
-.warning{color:#ffc56b;font-size:13px;line-height:1.5}
-.promotion{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
-.promotion.show{display:flex}
-.promotion button{font-size:24px;flex:1}
-@media(max-width:760px){body{padding:10px}.layout{grid-template-columns:1fr}.board-wrap{max-width:540px}h1{font-size:20px}}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101114;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+h1 {
+  color: #f2a93b;
+}
+
+button {
+  background: #a8173b;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 20px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.status {
+  margin: 20px 0;
+  padding: 14px;
+  background: #202126;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  background: #191a20;
+  padding: 15px;
+  border-radius: 8px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 650px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.success {
+  color: #4ade80;
+}
+
+.error {
+  color: #ff6464;
+}
 </style>
 </head>
+
 <body>
-<div class="app">
-<header>
-  <h1>♟ Satranç Koçu Pro</h1>
-  <div class="status" id="engineStatus">Stockfish yükleniyor...</div>
-</header>
 
-<div class="layout">
-<section>
-  <div class="panel">
-    <div class="board-wrap">
-      <div class="board" id="board"></div>
-    </div>
-    <div class="promotion" id="promotion">
-      <button onclick="promote('q')">♕</button>
-      <button onclick="promote('r')">♖</button>
-      <button onclick="promote('b')">♗</button>
-      <button onclick="promote('n')">♘</button>
-      <button onclick="cancelPromotion()">İptal</button>
-    </div>
-    <div class="controls">
-      <button onclick="undo()">↶ Geri al</button>
-      <button onclick="resetGame()">⟳ Sıfırla</button>
-      <button onclick="flipBoard()">⇅ Tahtayı çevir</button>
-    </div>
-  </div>
+<div class="container">
 
-  <div class="panel">
-    <h2>Oyun ayarları</h2>
-    <div class="controls">
-      <div class="field">
-        <label class="label">Senin tarafın</label>
-        <select id="mySide">
-          <option value="w">Beyaz</option>
-          <option value="b">Siyah</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="label">Analiz derinliği</label>
-        <select id="depth">
-          <option value="12">12</option>
-          <option value="16">16</option>
-          <option value="18" selected>18</option>
-          <option value="20">20</option>
-          <option value="22">22</option>
-        </select>
-      </div>
-    </div>
-    <div class="controls">
-      <button class="primary" style="flex:1" onclick="analyze()">♟ En iyi hamleyi bul</button>
-      <button onclick="stopAnalysis()">Durdur</button>
-    </div>
-    <p class="muted" id="turnInfo">Hamleler manuel girilir.</p>
-  </div>
+<h1>FotMob API Test</h1>
 
-  <div class="panel">
-    <h2>FEN pozisyonu</h2>
-    <input id="fenInput" placeholder="FEN kodunu buraya yapıştır">
-    <div class="controls">
-      <button onclick="loadFen()">FEN yükle</button>
-      <button onclick="copyFen()">FEN kopyala</button>
-    </div>
-  </div>
+<p>Endpoint: matchDetails</p>
+<p>Match ID: 5795589</p>
 
-  <div class="panel">
-    <h2>Hamle geçmişi</h2>
-    <div class="moves" id="moveHistory">Henüz hamle yapılmadı.</div>
-  </div>
-</section>
+<button id="loadButton" onclick="loadMatch()">
+  Maç Verisini Getir
+</button>
 
-<section>
-  <div class="panel">
-    <h2>Motor durumu</h2>
-    <div class="eval" id="evaluation">—</div>
-    <div class="muted" id="analysisProgress">Analiz bekleniyor.</div>
-    <div class="muted" id="depthInfo"></div>
-  </div>
-
-  <div class="panel">
-    <h2>⭐ En iyi hamle</h2>
-    <div class="best" id="bestMove">Henüz analiz yok</div>
-    <div class="explain" id="bestExplanation">Analiz başlatıldığında en iyi hamle burada gösterilecek.</div>
-    <div style="height:12px"></div>
-    <button class="play" id="playBest" onclick="playBestMove()" disabled>BU HAMLEYİ OYNA</button>
-  </div>
-
-  <div class="panel">
-    <h2>Diğer en iyi hamleler</h2>
-    <div class="lines" id="variations">
-      <div class="muted">Analiz sonuçları burada görünecek.</div>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h2>Nasıl çalışır?</h2>
-    <p class="explain">
-      Seçtiğin tarafın sırası geldiğinde Stockfish analiz yapar ve en iyi hamleyi önerir.
-      Rakibin hamlelerini de sen tahtaya girersin. İstersen motorun önerisini oynarsın,
-      istersen başka bir yasal hamle yaparsın.
-    </p>
-    <p class="warning" id="engineWarning"></p>
-  </div>
-</section>
-</div>
+<div id="status" class="status">
+  Henüz istek gönderilmedi.
 </div>
 
-<script type="module">
-import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js";
+<pre id="output">API yanıtı burada gösterilecek.</pre>
 
-const $ = id => document.getElementById(id);
-const glyph = {
-  wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",
-  bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟︎"
-};
+</div>
 
-let game = new Chess();
-let selected = null;
-let legalTargets = [];
-let flipped = false;
-let pendingPromotion = null;
-let worker = null;
-let engineReady = false;
-let searching = false;
-let pendingSearch = null;
-let currentSearchFen = null;
-let bestMoveUci = null;
-let analysisLines = {};
-let lastMove = null;
-let engineError = false;
+<script>
+async function loadMatch() {
+  const status = document.getElementById("status");
+  const output = document.getElementById("output");
+  const button = document.getElementById("loadButton");
 
-function status(message, ready=false) {
-  $("engineStatus").textContent = message;
-  $("engineStatus").classList.toggle("ready",ready);
-}
+  button.disabled = true;
+  button.textContent = "Yükleniyor...";
 
-function sideName(color) {
-  return color === "w" ? "Beyaz" : "Siyah";
-}
+  status.textContent = "Vercel üzerinden FotMob'a bağlanılıyor...";
+  status.className = "status";
 
-function uciToMove(uci) {
-  if (!uci || uci.length < 4) return null;
-  return {
-    from:uci.slice(0,2),
-    to:uci.slice(2,4),
-    promotion:uci[4] || undefined
-  };
-}
-
-function moveToSan(fen, uci) {
-  try {
-    const copy = new Chess(fen);
-    const move = copy.move(uciToMove(uci));
-    return move ? move.san : uci;
-  } catch {
-    return uci;
-  }
-}
-
-function renderBoard() {
-  const board = $("board");
-  board.innerHTML = "";
-  const files = flipped ? "hgfedcba" : "abcdefgh";
-  const ranks = flipped ? "12345678" : "87654321";
-
-  for (const rank of ranks) {
-    for (const file of files) {
-      const square = file + rank;
-      const piece = game.get(square);
-      const el = document.createElement("button");
-      const isLight = ("abcdefgh".indexOf(file) + Number(rank)) % 2 === 0;
-      el.className = "square " + (isLight ? "light" : "dark");
-      if (selected === square) el.classList.add("selected");
-      if (lastMove && (lastMove.from === square || lastMove.to === square)) el.classList.add("last");
-
-      if (file === files[0]) {
-        const coord = document.createElement("span");
-        coord.className = "coord";
-        coord.textContent = rank;
-        el.appendChild(coord);
-      }
-
-      if (piece) {
-        const span = document.createElement("span");
-        span.className = "piece " + piece.color;
-        span.textContent = glyph[piece.color + piece.type];
-        el.appendChild(span);
-      }
-
-      if (legalTargets.includes(square)) {
-        const marker = document.createElement("span");
-        marker.className = piece ? "capture" : "dot";
-        el.appendChild(marker);
-      }
-
-      el.addEventListener("click",()=>tapSquare(square));
-      board.appendChild(el);
-    }
-  }
-
-  $("moveHistory").textContent = game.history().length
-    ? game.history().join(" ")
-    : "Henüz hamle yapılmadı.";
-
-  $("turnInfo").textContent =
-    sideName(game.turn()) + " hamle sırası. " +
-    (game.isCheck() ? "ŞAH!" : "");
-
-  $("fenInput").value = game.fen();
-}
-
-function clearAnalysis() {
-  bestMoveUci = null;
-  analysisLines = {};
-  $("bestMove").textContent = "Henüz analiz yok";
-  $("bestExplanation").textContent = "Analiz başlatıldığında en iyi hamle burada gösterilecek.";
-  $("evaluation").textContent = "—";
-  $("depthInfo").textContent = "";
-  $("analysisProgress").textContent = "Analiz bekleniyor.";
-  $("variations").innerHTML = '<div class="muted">Analiz sonuçları burada görünecek.</div>';
-  $("playBest").disabled = true;
-}
-
-function tapSquare(square) {
-  if (game.isGameOver() || pendingPromotion) return;
-
-  if (selected) {
-    const moves = game.moves({square:selected,verbose:true});
-    const found = moves.filter(m=>m.to===square);
-
-    if (found.length) {
-      if (found.length > 1 && found.some(m=>m.promotion)) {
-        pendingPromotion = {from:selected,to:square};
-        $("promotion").classList.add("show");
-        return;
-      }
-      makeMove({from:selected,to:square});
-      return;
-    }
-  }
-
-  const piece = game.get(square);
-  if (piece && piece.color === game.turn()) {
-    selected = square;
-    legalTargets = game.moves({square,verbose:true}).map(m=>m.to);
-  } else {
-    selected = null;
-    legalTargets = [];
-  }
-  renderBoard();
-}
-
-window.promote = function(piece) {
-  if (!pendingPromotion) return;
-  makeMove({...pendingPromotion,promotion:piece});
-  pendingPromotion = null;
-  $("promotion").classList.remove("show");
-};
-
-window.cancelPromotion = function() {
-  pendingPromotion = null;
-  $("promotion").classList.remove("show");
-};
-
-function makeMove(move) {
-  try {
-    const result = game.move(move);
-    if (!result) return;
-    lastMove = {from:result.from,to:result.to};
-    selected = null;
-    legalTargets = [];
-    pendingPromotion = null;
-    $("promotion").classList.remove("show");
-    stopAnalysis();
-    clearAnalysis();
-    renderBoard();
-
-    if (game.isGameOver()) {
-      $("analysisProgress").textContent = game.isCheckmate()
-        ? "Şah mat!"
-        : "Oyun sona erdi.";
-      return;
-    }
-
-    if (game.turn() === $("mySide").value) {
-      analyze();
-    } else {
-      $("analysisProgress").textContent =
-        "Rakibin hamlesini tahtaya girmeni bekliyorum.";
-    }
-  } catch(error) {
-    console.error(error);
-  }
-}
-
-window.undo = function() {
-  if (!game.history().length) return;
-  stopAnalysis();
-  game.undo();
-  lastMove = null;
-  selected = null;
-  legalTargets = [];
-  clearAnalysis();
-  renderBoard();
-  if (game.turn() === $("mySide").value) analyze();
-};
-
-window.resetGame = function() {
-  stopAnalysis();
-  game.reset();
-  lastMove = null;
-  selected = null;
-  legalTargets = [];
-  clearAnalysis();
-  renderBoard();
-  if (game.turn() === $("mySide").value) analyze();
-};
-
-window.flipBoard = function() {
-  flipped = !flipped;
-  renderBoard();
-};
-
-window.loadFen = function() {
-  try {
-    const fen = $("fenInput").value.trim();
-    const next = new Chess(fen);
-    stopAnalysis();
-    game = next;
-    lastMove = null;
-    selected = null;
-    legalTargets = [];
-    clearAnalysis();
-    renderBoard();
-    if (game.turn() === $("mySide").value) analyze();
-  } catch(error) {
-    alert("Geçersiz FEN: " + error.message);
-  }
-};
-
-window.copyFen = async function() {
-  try {
-    await navigator.clipboard.writeText(game.fen());
-    $("analysisProgress").textContent = "FEN kopyalandı.";
-  } catch {
-    $("fenInput").select();
-    document.execCommand("copy");
-  }
-};
-
-$("mySide").addEventListener("change",()=>{
-  stopAnalysis();
-  clearAnalysis();
-  if (game.turn() === $("mySide").value) analyze();
-  else $("analysisProgress").textContent = "Seçtiğin tarafın sırası bekleniyor.";
-});
-
-function startWorker() {
-  status("Stockfish indiriliyor...");
-
-  const base = "https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
-  const engineFile = base + "stockfish-19-lite-single.js";
-
-  // Worker, motor dosyasını CDN'den yükler.
-  // locateFile, WASM dosyasının doğru CDN adresinden alınmasını sağlar.
-  const bootstrap = `
-    self.Module = {
-      locateFile: function(path) {
-        return ${JSON.stringify(base)} + path;
-      }
-    };
-    importScripts(${JSON.stringify(engineFile)});
-  `;
+  output.textContent = "Bekleniyor...";
 
   try {
-    const blob = new Blob([bootstrap],{type:"application/javascript"});
-    const url = URL.createObjectURL(blob);
-    worker = new Worker(url);
+    const response = await fetch("/api/match", {
+      method: "GET",
+      cache: "no-store"
+    });
 
-    worker.onerror = function(event) {
-      console.error("Stockfish Worker:",event.message);
-      engineReady = false;
-      engineError = true;
-      status("Motor yüklenemedi");
-      $("engineWarning").textContent =
-        "Stockfish yüklenemedi. Sayfayı HTTPS üzerinden açıp CDN erişimini kontrol et.";
-    };
+    const raw = await response.text();
 
-    worker.onmessage = function(event) {
-      const line = String(event.data);
-      console.log("[Stockfish]",line);
+    let data;
 
-      if (line === "uciok") {
-        worker.postMessage("setoption name Threads value 1");
-        worker.postMessage("setoption name Hash value 128");
-        worker.postMessage("setoption name MultiPV value 5");
-        worker.postMessage("isready");
-      }
-
-      if (line === "readyok") {
-        engineReady = true;
-        engineError = false;
-        status("Stockfish hazır",true);
-        $("engineWarning").textContent = "";
-        if (game.turn() === $("mySide").value) analyze();
-      }
-
-      if (line.startsWith("info ")) {
-        parseInfo(line);
-      }
-
-      if (line.startsWith("bestmove")) {
-        searching = false;
-        const parts = line.split(/\s+/);
-        const best = parts[1];
-
-        if (pendingSearch) {
-          const next = pendingSearch;
-          pendingSearch = null;
-          beginSearch(next);
-          return;
-        }
-
-        if (best && best !== "(none)" && currentSearchFen === game.fen()) {
-          bestMoveUci = best;
-          showBestMove(best);
-        }
-      }
-    };
-
-    worker.postMessage("uci");
-  } catch(error) {
-    console.error(error);
-    engineError = true;
-    status("Motor başlatılamadı");
-    $("engineWarning").textContent = error.message;
-  }
-}
-
-function stopAnalysis() {
-  if (worker && searching) {
-    pendingSearch = null;
-    worker.postMessage("stop");
-  }
-}
-
-window.stopAnalysis = stopAnalysis;
-
-function beginSearch(search) {
-  if (!engineReady || !worker) return;
-  currentSearchFen = search.fen;
-  analysisLines = {};
-  bestMoveUci = null;
-  searching = true;
-
-  $("bestMove").textContent = "Analiz ediliyor...";
-  $("bestExplanation").textContent = "Stockfish en iyi hamleyi hesaplıyor.";
-  $("playBest").disabled = true;
-  $("analysisProgress").textContent = "Analiz devam ediyor...";
-  $("variations").innerHTML = '<div class="muted">Motor hesaplama yapıyor...</div>';
-
-  worker.postMessage("position fen " + search.fen);
-  worker.postMessage("go depth " + search.depth);
-}
-
-window.analyze = function() {
-  if (!engineReady) {
-    status("Motor henüz hazır değil");
-    $("analysisProgress").textContent = "Stockfish yüklenmesi bekleniyor.";
-    return;
-  }
-
-  if (game.isGameOver()) {
-    $("analysisProgress").textContent = "Oyun sona ermiş.";
-    return;
-  }
-
-  if (game.turn() !== $("mySide").value) {
-    $("analysisProgress").textContent =
-      "Şu anda " + sideName(game.turn()) + " oynuyor. Seçtiğin tarafın sırasını bekle.";
-    return;
-  }
-
-  const search = {
-    fen:game.fen(),
-    depth:Number($("depth").value)
-  };
-
-  if (searching) {
-    pendingSearch = search;
-    worker.postMessage("stop");
-  } else {
-    beginSearch(search);
-  }
-};
-
-function parseInfo(line) {
-  if (!line.includes(" pv ")) return;
-  if (!currentSearchFen || currentSearchFen !== game.fen()) return;
-
-  const depth = Number((line.match(/\bdepth (\d+)/)||[])[1] || 0);
-  const multipv = Number((line.match(/\bmultipv (\d+)/)||[])[1] || 1);
-  const cp = line.match(/\bscore cp (-?\d+)/);
-  const mate = line.match(/\bscore mate (-?\d+)/);
-  const pvText = line.split(" pv ")[1];
-  if (!pvText) return;
-
-  const pv = pvText.trim().split(/\s+/);
-  const score = cp ? Number(cp[1])/100 : null;
-  const mateValue = mate ? Number(mate[1]) : null;
-
-  analysisLines[multipv] = {
-    depth,score,mate:mateValue,pv
-  };
-
-  $("depthInfo").textContent = "Derinlik: " + depth;
-  $("analysisProgress").textContent = "Motor hesaplıyor · " + depth + " derinlik";
-
-  if (multipv === 1) {
-    if (mateValue !== null) {
-      $("evaluation").textContent = "Mat: " + mateValue;
-    } else if (score !== null) {
-      $("evaluation").textContent =
-        (score > 0 ? "+" : "") + score.toFixed(2);
-    }
-  }
-
-  renderVariations();
-}
-
-function renderVariations() {
-  const container = $("variations");
-  container.innerHTML = "";
-
-  const entries = Object.entries(analysisLines)
-    .sort((a,b)=>Number(a[0])-Number(b[0]));
-
-  for (const [index,line] of entries) {
-    const san = [];
-    const copy = new Chess(currentSearchFen);
-
-    for (const uci of line.pv.slice(0,12)) {
-      try {
-        const move = copy.move(uciToMove(uci));
-        if (!move) break;
-        san.push(move.san);
-      } catch { break; }
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = raw;
     }
 
-    const scoreText = line.mate !== null
-      ? "Mat " + line.mate
-      : line.score !== null
-        ? (line.score > 0 ? "+" : "") + line.score.toFixed(2)
-        : "—";
+    if (!response.ok) {
+      throw new Error(
+        "HTTP " + response.status + "\n" +
+        (typeof data === "string"
+          ? data
+          : JSON.stringify(data, null, 2))
+      );
+    }
 
-    const div = document.createElement("div");
-    div.className = "line";
-    const strong = document.createElement("strong");
-    strong.textContent = "#" + index + " · " + scoreText;
-    const text = document.createElement("div");
-    text.textContent = san.join(" ") || line.pv.join(" ");
-    div.append(strong,text);
-    container.appendChild(div);
+    status.textContent =
+      "BAĞLANDI - HTTP " + response.status;
+
+    status.className = "status success";
+
+    output.textContent =
+      typeof data === "string"
+        ? data
+        : JSON.stringify(data, null, 2);
+
+  } catch (error) {
+    status.textContent = "HATA: " + error.message;
+    status.className = "status error";
+    output.textContent = error.stack || error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Maç Verisini Getir";
   }
 }
-
-function showBestMove(uci) {
-  const san = moveToSan(currentSearchFen,uci);
-  $("bestMove").textContent = san + " (" + uci.slice(0,2) + " → " + uci.slice(2,4) + ")";
-  $("bestExplanation").textContent = explainMove(uci,san);
-  $("playBest").disabled = false;
-  $("analysisProgress").textContent = "Analiz tamamlandı.";
-}
-
-function explainMove(uci,san) {
-  const from = uci.slice(0,2);
-  const to = uci.slice(2,4);
-  const piece = game.get(from);
-  const target = game.get(to);
-  const names = {p:"piyonu",n:"atı",b:"fili",r:"kaleyi",q:"veziri",k:"şahı"};
-
-  let text = "Önerim: " + names[piece?.type] + " " + to + " karesine oyna. ";
-
-  if (target) text += "Bu hamle rakibin " + names[target.type] + " taşını alıyor. ";
-  if (san.includes("+")) text += "Rakip şah çekiliyor. ";
-  if (san.includes("#")) text += "Bu hamle mat ediyor. ";
-  if (piece?.type === "n" || piece?.type === "b") text += "Taşını daha aktif bir kareye geliştiriyor. ";
-  if (piece?.type === "p") text += "Piyon yapısını ve merkez kontrolünü etkiliyor. ";
-  text += "Stockfish değerlendirmesi ve devam yolları aşağıda gösteriliyor.";
-  return text;
-}
-
-window.playBestMove = function() {
-  if (!bestMoveUci || !engineReady) return;
-  if (currentSearchFen !== game.fen()) {
-    alert("Pozisyon değişti. Önce yeniden analiz yap.");
-    return;
-  }
-  const move = uciToMove(bestMoveUci);
-  makeMove(move);
-};
-
-renderBoard();
-startWorker();
 </script>
+
 </body>
 </html>
