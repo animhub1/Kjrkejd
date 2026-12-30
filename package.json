@@ -1,0 +1,6 @@
+{
+  "name": "mac-rehberi",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
